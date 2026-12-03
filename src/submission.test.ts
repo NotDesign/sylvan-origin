@@ -9,7 +9,7 @@ test('only explicit acceptance succeeds, including the provider string format',(
 });
 test('activation is never shown as a delivered enquiry, even with success true',()=>{
  for(const message of ['This form needs Activation','Please confirm your email','Verify your email'])
-  assert.throws(()=>assertSubmissionAccepted({success:'true',message}),/尚待啟用/);
+  assert.throws(()=>assertSubmissionAccepted({success:'true',message}),/^Error: 查詢未能送出，請稍後重試。$/);
 });
 test('submits all fields once to the exact merchant endpoint',async()=>{
  let calls=0;
@@ -23,6 +23,6 @@ test('submits all fields once to the exact merchant endpoint',async()=>{
 });
 test('HTTP, invalid JSON and network failure do not show success or silently retry',async()=>{
  for(const request of [async()=>new Response('{}',{status:429}),async()=>new Response('not json'),async()=>{throw new Error('offline')}]){
-  let calls=0;await assert.rejects(()=>sendEnquiry({},(async()=>{calls++;return request()}) as typeof fetch),/資料仍保留/);assert.equal(calls,1);
+  let calls=0;await assert.rejects(()=>sendEnquiry({},(async()=>{calls++;return request()}) as typeof fetch),/未能確認查詢是否已送出/);assert.equal(calls,1);
  }
 });
